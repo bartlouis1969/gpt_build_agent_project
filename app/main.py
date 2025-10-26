@@ -10,6 +10,8 @@ from app.routes.feedback import router as feedback_router
 from app.routes.memory import router as memory_router
 from app.routes.performance import router as performance_router
 from app.routes.signal_check import router as signal_router
+from app.routes.trade import router as trade_router
+from app.routes.trade_mt5 import router as trade_mt5_router
 
 app = FastAPI(title="EA Landing API", version="1.0.0")
 
@@ -46,6 +48,20 @@ app.include_router(
     performance_router,
     prefix="/analytics",
     tags=["performance"],
+    dependencies=protected,
+)
+
+app.include_router(
+    trade_router,
+    prefix="/trade",
+    tags=["trade"],
+    dependencies=protected,
+)
+
+app.include_router(
+    trade_mt5_router,
+    prefix="/trade/mt5",
+    tags=["trade-mt5"],
     dependencies=protected,
 )
 

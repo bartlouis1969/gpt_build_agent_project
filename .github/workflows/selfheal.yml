@@ -1,33 +1,39 @@
-name: Self-Heal Agent
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Self-heal CI
+
 on:
-  workflow_run:
-    workflows: ["CI"]
-    types:
-      - completed
+  workflow_dispatch: {}
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/selfheal.yml"
+
+permissions:
+  contents: read
+
 jobs:
   selfheal:
-    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    name: Lint & Typecheck (self-heal)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-      - name: Set up Python
-        uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
-      - name: Install dependencies
+          python-version: "3.12"
+
+      - name: Install deps
         run: |
-          pip install openai requests
-      - name: Download test output
-        run: |
-          gh run view ${{ github.event.workflow_run.id }} --log > test_output.txt
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Run self-heal agent
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          MODEL_NAME: gpt-4
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: |
-          python selfheal_agent.py
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Ruff (lint)
+        run: ruff check . --config ruff.toml
+
+      - name: Mypy (typecheck)
+        run: mypy . --config-file mypy.ini
+
+      - name: Tests
+        run: pytest -q

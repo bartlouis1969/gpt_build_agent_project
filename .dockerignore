@@ -1,13 +1,31 @@
+# Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-.env*
+*.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Venv
+.venv/
 venv/
+
+# Git / VS Code / OS
 .git/
 .gitignore
-.github/
-node_modules/
-*.db
-*.sqlite3
-*.log
+.gitattributes
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Tests, artifacts
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Notebooks, data
+*.ipynb_checkpoints
+data/

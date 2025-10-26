@@ -30,16 +30,17 @@ function c {
 function all { l; ty; t }                                                 # lint+type+tests
 
 # Helpje
-function help-tools {
-    @"
+function Show-Tools {
+        @"
 tools.ps1 geladen. Beschikbare commando's:
-  t    -> tests (pytest -q)
-  l    -> lint (ruff --fix)
-  ty   -> typecheck (mypy)
-  r    -> run devserver (uvicorn --reload)
-  f    -> format (ruff format [+ black/isort als aanwezig])
-  fr   -> freeze (pip freeze > requirements.txt)
-  c    -> clean caches
-  all  -> lint + type + tests
+    t    -> tests (pytest -q)
+    l    -> lint (ruff --fix)
+    ty   -> typecheck (mypy)
+    r    -> run devserver (uvicorn --reload)
+    f    -> format (ruff format [+ black/isort als aanwezig])
+    fr   -> freeze (pip freeze > requirements.txt)
+    c    -> clean caches
+    all  -> lint + type + tests
 "@ | Write-Host
 }
+Set-Alias help-tools Show-Tools

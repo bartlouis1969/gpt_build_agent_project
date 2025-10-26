@@ -3,7 +3,7 @@ import sys
 import unittest
 
 
-def run():
+def run() -> None:
     print("   Testen worden uitgevoerd...\n")
     test_loader = unittest.TestLoader()
     test_suite = test_loader.discover(start_dir="tests", pattern="test_*.py")

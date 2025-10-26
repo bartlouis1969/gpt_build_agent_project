@@ -1,24 +1,34 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
 name: Budget Alerts
 
 on:
   schedule:
     - cron: "0 7 * * *"  # elke dag 07:00 UTC
-  workflow_dispatch:
+  workflow_dispatch: {}
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/budget_alerts.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/budget_alerts.yml"
 
-permissions: read-all
+permissions:
+  contents: read
 
 jobs:
-  budget:
+  alerts:
+    name: Check budget & notify
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+    timeout-minutes: 10
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
 
       - name: Install deps
         run: |
@@ -26,5 +36,11 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run budget check
+        env:
+          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+          NOTION_DATABASE_ID: ${{ vars.NOTION_DATABASE_ID }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}  # optioneel (Slack/Teams/Discord)
         run: |
-          echo "No budget script yet"
+          python - << 'PY'
+          print("Budget check placeholder. Vervang met je echte script (bijv. scripts/budget_alerts.py).")
+          PY

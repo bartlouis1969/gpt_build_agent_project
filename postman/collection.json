@@ -1,0 +1,147 @@
+{
+  "info": {
+    "name": "EA Landing API",
+    "_postman_id": "11111111-2222-3333-4444-555555555555",
+    "description": "Local collection for EA Landing API (FastAPI). First call **Login** to set {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/healthz" }
+    },
+    {
+      "name": "Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const token = pm.response.json().access_token;",
+              "  pm.environment.set('token', token);",
+              "  console.log('Token set');",
+              "} else {",
+              "  console.warn('Login failed');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "username", "value": "{{username}}" },
+            { "key": "password", "value": "{{password}}" }
+          ]
+        },
+        "url": "{{baseUrl}}/token"
+      }
+    },
+    {
+      "name": "AI - Generate",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prompt\": \"Geef een trading headline voor een bullmarkt.\",\n  \"model\": null,\n  \"temperature\": 0.7,\n  \"max_tokens\": 50\n}"
+        },
+        "url": "{{baseUrl}}/ai/generate"
+      }
+    },
+    {
+      "name": "Memory - Set",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"key\": \"foo\",\n  \"value\": \"bar\"\n}"
+        },
+        "url": "{{baseUrl}}/ai/memory"
+      }
+    },
+    {
+      "name": "Memory - Get all",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/ai/memory"
+      }
+    },
+    {
+      "name": "Memory - Get one",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/ai/memory/foo"
+      }
+    },
+    {
+      "name": "Analytics - Signal Check",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"symbol\": \"AAPL\",\n  \"prices\": [150,151,152,153,154,155,156,157,158,159]\n}"
+        },
+        "url": "{{baseUrl}}/analytics/signal-check"
+      }
+    },
+    {
+      "name": "Analytics - Performance add",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"strategy\": \"mean-reversion\",\n  \"return_pct\": 1.23,\n  \"trades\": 10\n}"
+        },
+        "url": "{{baseUrl}}/analytics/performance"
+      }
+    },
+    {
+      "name": "Feedback - Add",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user\": \"alice\",\n  \"comment\": \"Mooi resultaat!\",\n  \"rating\": 5\n}"
+        },
+        "url": "{{baseUrl}}/ai/feedback"
+      }
+    },
+    {
+      "name": "Download (example)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/download?file=example.csv"
+      }
+    }
+  ]
+}

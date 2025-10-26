@@ -1,0 +1,80 @@
+@base = http://127.0.0.1:8000
+@username = admin
+@password = admin
+@token = {{login.response.body.$.access_token}}
+
+### Health
+GET {{base}}/healthz
+
+### Login (haal Bearer-token op)
+# @name login
+POST {{base}}/token
+Content-Type: application/x-www-form-urlencoded
+
+username={{username}}&password={{password}}
+
+### AI: generate
+POST {{base}}/ai/generate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "prompt": "Geef een trading headline voor een bullmarkt.",
+  "model": null,
+  "temperature": 0.7,
+  "max_tokens": 50
+}
+
+### Memory: set
+POST {{base}}/ai/memory
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "key": "foo",
+  "value": "bar"
+}
+
+### Memory: get all
+GET {{base}}/ai/memory
+Authorization: Bearer {{token}}
+
+### Memory: get one
+GET {{base}}/ai/memory/foo
+Authorization: Bearer {{token}}
+
+### Analytics: signal check
+POST {{base}}/analytics/signal-check
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "symbol": "AAPL",
+  "prices": [150,151,152,153,154,155,156,157,158,159]
+}
+
+### Analytics: performance add
+POST {{base}}/analytics/performance
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "strategy": "mean-reversion",
+  "return_pct": 1.23,
+  "trades": 10
+}
+
+### Feedback: add
+POST {{base}}/ai/feedback
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "user": "alice",
+  "comment": "Mooi resultaat!",
+  "rating": 5
+}
+
+### Download (voorbeeld, pas pad/param aan indien nodig)
+GET {{base}}/download?file=example.csv
+Authorization: Bearer {{token}}

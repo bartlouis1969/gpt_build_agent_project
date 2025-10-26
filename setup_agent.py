@@ -4,7 +4,7 @@ import sys
 import webbrowser
 
 
-def print_header():
+def print_header() -> None:
     print("\n=== GPT Build Agent Setup ===\n")
 
 
@@ -24,7 +24,7 @@ DEFAULT_ENV = (
 )
 
 
-def check_tool(tool, version_arg="--version"):
+def check_tool(tool: str, version_arg: str = "--version") -> bool:
     try:
         result = subprocess.run([tool, version_arg], capture_output=True, text=True)
         if result.returncode == 0:
@@ -38,7 +38,7 @@ def check_tool(tool, version_arg="--version"):
         return False
 
 
-def create_env():
+def create_env() -> None:
     if not os.path.exists(ENV_PATH):
         with open(ENV_PATH, "w") as f:
             f.write(DEFAULT_ENV)
@@ -47,7 +47,7 @@ def create_env():
         print("[OK] .env bestaat al.")
 
 
-def install_requirements():
+def install_requirements() -> None:
     if os.path.exists(REQUIREMENTS_PATH):
         print("[INFO] Installeer requirements...")
         result = subprocess.run([sys.executable, "-m", "pip", "install", "-r", REQUIREMENTS_PATH])
@@ -61,7 +61,7 @@ def install_requirements():
         sys.exit(1)
 
 
-def run_tests():
+def run_tests() -> None:
     print("[INFO] Draai test suite...")
     result = subprocess.run([sys.executable, "-m", "pytest", "--maxfail=1", "--disable-warnings"])
 
@@ -72,7 +72,7 @@ def run_tests():
         sys.exit(1)
 
 
-def open_docs():
+def open_docs() -> None:
     print("[INFO] Open README en draaiboek in browser/editor...")
     if os.path.exists(README_PATH):
         webbrowser.open(f"file://{README_PATH}")
@@ -80,7 +80,7 @@ def open_docs():
         webbrowser.open(f"file://{DRAAIBOEK_PATH}")
 
 
-def main():
+def main() -> None:
     print_header()
     # Check tools
     all_ok = True
